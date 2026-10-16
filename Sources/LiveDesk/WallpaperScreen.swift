@@ -23,8 +23,9 @@ final class WallpaperScreen {
         playerLayer.videoGravity = .resizeAspectFill
         playerLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
 
+        let bounds = NSRect(origin: .zero, size: screen.frame.size)
         window = NSWindow(
-            contentRect: screen.frame,
+            contentRect: bounds,
             styleMask: [.borderless],
             backing: .buffered,
             defer: false,
@@ -40,7 +41,7 @@ final class WallpaperScreen {
         window.isReleasedWhenClosed = false
         window.isExcludedFromWindowsMenu = true
 
-        let host = NSView(frame: screen.frame)
+        let host = NSView(frame: bounds)
         host.wantsLayer = true
         host.layer = CALayer()
         playerLayer.frame = host.bounds
