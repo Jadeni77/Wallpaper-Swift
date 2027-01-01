@@ -105,6 +105,23 @@ watch the CPU time stop advancing:
 ps -o pcpu=,time= -p $(pgrep -x LiveDesk)
 ```
 
+## If the video freezes
+
+macOS's video decoder can deadlock with the player, leaving a still frame while
+LiveDesk believes it is playing. A watchdog checks every 3 seconds that the
+video is moving. After 4 misses in a row (within about 20 seconds) LiveDesk exits
+with an error and launchd starts it again. Each restart is logged to
+`~/Library/Logs/LiveDesk.log`.
+
+It only restarts a video that has played at least once since launch, so an
+unplayable file doesn't cause an endless restart loop.
+
+To restart by hand:
+
+```bash
+launchctl kickstart -k "gui/$UID/com.xiaobin.livedesk"
+```
+
 ## Settings
 
 ```bash
