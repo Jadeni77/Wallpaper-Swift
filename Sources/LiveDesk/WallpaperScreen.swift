@@ -10,6 +10,7 @@ final class WallpaperScreen {
     private let player: AVQueuePlayer
     private let looper: AVPlayerLooper
     private let playerLayer: AVPlayerLayer
+    private let watchdog: PlaybackWatchdog
     private var isPlaying = false
 
     init(screen: NSScreen, videoURL: URL) {
@@ -18,6 +19,7 @@ final class WallpaperScreen {
         // Nothing should stall the desktop; drop frames rather than buffer.
         player.automaticallyWaitsToMinimizeStalling = false
         looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: videoURL))
+        watchdog = PlaybackWatchdog(player: player)
 
         playerLayer = AVPlayerLayer(player: player)
         playerLayer.videoGravity = .resizeAspectFill
@@ -70,14 +72,18 @@ final class WallpaperScreen {
         isPlaying = wanted
 
         if wanted {
+            watchdog.setExpectedToPlay(true)
             player.play()
         } else {
+            // Pause first: if this call hangs, the watchdog is still armed.
             player.pause()
+            watchdog.setExpectedToPlay(false)
         }
     }
 
     func teardown() {
         player.pause()
+        watchdog.stop()
         window.orderOut(nil)
     }
 }
